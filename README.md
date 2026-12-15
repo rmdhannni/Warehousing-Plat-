@@ -1,38 +1,72 @@
-# Warehousing Plat
+# Pengembangan Sistem Berbasis Geolokasi untuk Optimalisasi Penyimpanan dan Distribusi Plat pada Proyek PT PAL Indonesia
 
-Sistem manajemen penyimpanan dan distribusi material plat baja berbasis geolokasi untuk proyek **PT PAL Indonesia (Persero)**. Aplikasi web ini memetakan lokasi penyimpanan plat, mencatat data plat dan stok, mengelola permintaan distribusi, serta memvalidasi distribusi menggunakan QR code.
+Aplikasi manajemen penyimpanan dan distribusi material plat baja berbasis geolokasi untuk **PT PAL Indonesia (Persero)**. Sistem ini memetakan lokasi penyimpanan plat, mengelola data material dan stok, mencatat distribusi masuk/keluar, serta memvalidasi distribusi dengan QR code.
 
-Dikembangkan dalam kerangka **PKM-Karsa Cipta** di Politeknik Elektronika Negeri Surabaya (PENS) dengan dosen pendamping Khoironi, S.Kom., M.Kom.
+Repo ini merupakan monorepo berisi **backend** (Express.js + MySQL) dan **frontend web** (React.js). Aplikasi mobile Flutter untuk pemindaian QR code di lapangan merupakan bagian terpisah dan tidak terdapat pada repo ini.
+
+| | |
+| --- | --- |
+| Judul | Pengembangan Sistem Berbasis Geolokasi untuk Optimalisasi Penyimpanan dan Distribusi Plat pada Proyek PT PAL Indonesia |
+| Penyusun | Yusuf Rahmadhani Asy'Ari (NRP 3122522030) |
+| Dosen Pembimbing | Joko Prasetyo, S.ST., M.Kom.; Jauari Akhmad Nur Hasim, S.ST., M.Kom. |
+| Program Studi | D3 Teknik Informatika, Departemen Teknik Informatika dan Komputer, Politeknik Elektronika Negeri Surabaya (PENS), 2025 |
 
 ## Latar Belakang
 
-PT PAL Indonesia mengerjakan proyek kapal berskala internasional (Frigate dan Landing Dock) yang membutuhkan plat baja dalam jumlah besar. Pengelolaan plat yang masih manual dan tersebar di berbagai lokasi produksi menimbulkan:
+PT PAL Indonesia saat ini mengerjakan lima proyek kapal secara simultan: dua unit kapal Frigate, dua unit Landing Dock (LD) untuk Filipina, dan satu unit LD untuk Uni Emirat Arab. Kebutuhan plat baja yang sangat besar tersebar di tiga divisi utama (Kaprang, Harkan, dan Niaga) tanpa gudang khusus dan sistem pencatatan yang terpusat. Akibatnya:
 
-- Sulitnya pencarian dan pelacakan material.
-- Risiko kerusakan material karena penyimpanan yang tidak sesuai standar.
-- Keterlambatan distribusi material ke lini produksi.
-- Perencanaan stok yang tidak efisien (overstock atau kekurangan material).
+- Penyimpanan material tidak terorganisir dan rentan korosi, deformasi, serta ketidaksesuaian ukuran.
+- Distribusi material ke lokasi produksi sering terlambat karena perencanaan yang tidak optimal.
+- Stok sulit dipantau secara real-time sehingga rawan kekurangan atau kelebihan material.
 
-Sistem ini menjawab permasalahan tersebut dengan digitalisasi data plat, pemetaan lokasi penyimpanan secara geolokasi, pencatatan distribusi, dan validasi berbasis QR code dalam satu aplikasi web.
+Sistem ini menggantikan pencatatan manual dengan data digital berbasis peta (OpenStreetMap + Leaflet.js) sehingga lokasi dan ketersediaan material dapat dilihat secara langsung.
+
+## Ruang Lingkup
+
+- Sistem berada pada tahap **prototipe fungsional** dan diuji pada lingkungan pengembangan; deployment ke server live PT PAL merupakan tanggung jawab pihak internal perusahaan.
+- Pelacakan material tidak memakai RFID, melainkan **QR code** yang dipindai melalui aplikasi mobile.
+- Rute distribusi menggunakan layanan perutean berbasis data OpenStreetMap (OSRM).
 
 ## Fitur
 
-- **Autentikasi dan otorisasi** — login/register dengan JWT dan password ter-hash (bcrypt), role `admin` dan `user`.
-- **Manajemen plat** — CRUD data plat (nama, Lot/Batch Number, kuantitas, stok, lokasi, status), pencarian berdasarkan Lot/Batch Number, dan penambahan stok.
-- **Manajemen lokasi** — CRUD lokasi penyimpanan beserta koordinat `latitude` dan `longitude`.
-- **Peta interaktif** — visualisasi lokasi plat dan distribusi menggunakan Leaflet (`react-leaflet`), termasuk peta distribusi dan penentuan rute perjalanan.
-- **Manajemen distribusi** — pembuatan permintaan distribusi, update status oleh user, validasi oleh admin, serta validasi distribusi dengan scan/input QR code.
-- **QR code** — pembuatan dan pencetakan QR code distribusi.
-- **Dashboard** — ringkasan data dan grafik untuk admin (Recharts) serta dashboard dan riwayat distribusi untuk user.
-- **REST API** — backend Express.js dengan database MySQL.
+### Admin (Web)
+
+- **Dashboard** — ringkasan status distribusi (total permintaan, pending, diproses, selesai, total pengguna), grafik distribusi bulanan, dan aktivitas terbaru.
+- **Kelola Data Plat** — CRUD data plat (nama plat, Lot/Batch Number, kuantitas, lokasi penyimpanan, status), pencarian berdasarkan nama/lot/lokasi, serta cetak laporan data plat. Stok tidak dapat diedit manual karena diperbarui otomatis dari transaksi distribusi. Plat yang sudah memiliki riwayat distribusi tidak dapat dihapus.
+- **Kelola Data Lokasi** — CRUD lokasi penyimpanan beserta koordinat `latitude` dan `longitude`, dilengkapi panduan memilih titik pada peta.
+- **Distribusi Masuk/Keluar** — menambah transaksi distribusi (plat, lokasi tujuan, user penanggung jawab, jumlah), validasi jumlah terhadap stok, filter berdasarkan status dan jenis distribusi, pencarian, serta cetak laporan distribusi.
+- **QR Code** — setiap distribusi baru otomatis menghasilkan QR code yang dapat ditampilkan dan dicetak, lalu dipindai oleh user di lapangan.
+- **Validasi Admin** — menyetujui atau menolak distribusi. Distribusi masuk yang disetujui menambah stok; distribusi keluar yang disetujui mengurangi stok; distribusi yang ditolak tidak mengubah stok.
+- **Panduan pengguna** — modal user guide pada halaman utama sistem.
+
+### User / Tim Logistik
+
+- **Dashboard user** — ringkasan distribusi, aktivitas terbaru, dan aksi cepat.
+- **Pencarian dan pelacakan material** — mencari material berdasarkan Lot/Batch Number; hasil pencarian ditampilkan sebagai marker pada peta interaktif beserta rute dari posisi GPS pengguna.
+- **Riwayat distribusi** — daftar distribusi beserta status terkini (Pending, Tersedia User, Disetujui Admin, Ditolak Admin, Terdistribusi).
+- **Pemindaian QR code** — dilakukan melalui aplikasi mobile (Flutter) yang terhubung ke REST API untuk memperbarui status distribusi di lapangan.
+
+### Alur Distribusi (Closed-Loop)
+
+1. Admin mencatat distribusi masuk/keluar dan sistem menghasilkan QR code dengan status awal `pending`.
+2. User di lapangan memindai QR code untuk menandai distribusi telah dieksekusi.
+3. Admin memvalidasi (menyetujui/menolak); persetujuan memperbarui stok secara otomatis.
+
+## Metode yang Diterapkan
+
+- **Geolokasi dan pemetaan** — OpenStreetMap sebagai basis data peta, Leaflet.js untuk visualisasi interaktif, dan OSRM sebagai layanan perhitungan rute.
+- **FIFO (First-In, First-Out)** — material yang lebih lama disimpan diprioritaskan untuk digunakan guna mengurangi risiko degradasi material.
+- **Saving Matrix** — metode optimasi rute distribusi yang dirancang untuk menentukan jalur paling efisien berdasarkan jarak dan waktu tempuh.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 | --- | --- |
-| Frontend | React 18 (Create React App), React Router, MUI, Bootstrap/Reactstrap, Leaflet + `react-leaflet`, `leaflet-routing-machine` (OSRM), `qrcode.react`, Recharts, Axios, `jwt-decode` |
-| Backend | Node.js, Express.js 4, MySQL (`mysql2`), JSON Web Token, bcrypt, CORS, body-parser |
-| Database | MySQL — file dump: `backend/warehouseptpal.sql` |
+| Frontend web | React 18 (Create React App), React Router, MUI, Bootstrap/Reactstrap, Leaflet + `react-leaflet`, `leaflet-routing-machine` (OSRM), `qrcode.react`, Recharts, Axios, `jwt-decode` |
+| Mobile | Flutter (aplikasi pendukung pemindaian QR code, di luar repo ini) |
+| Backend | Node.js, Express.js 4, `mysql2`, JSON Web Token, bcrypt, CORS, body-parser |
+| Peta | OpenStreetMap, Leaflet.js, OSRM (`router.project-osrm.org`) |
+| Database | MySQL — dump: `backend/warehouseptpal.sql` |
 
 ## Struktur Folder
 
@@ -51,10 +85,10 @@ Warehousing-Plat/
 │   ├── public/
 │   ├── src/
 │   │   ├── api/         # service autentikasi
-│   │   ├── components/  # komponen peta, layout, protected route
+│   │   ├── components/  # peta, layout, protected route
 │   │   ├── config/      # konfigurasi URL API
 │   │   ├── context/     # auth context
-│   │   ├── pages/       # halaman login, dashboard, plat, lokasi, distribusi
+│   │   ├── pages/       # login, dashboard, plat, lokasi, distribusi
 │   │   ├── services/    # service data plat dan lokasi
 │   │   └── utils/       # utilitas auth
 │   ├── .env.example
@@ -69,11 +103,11 @@ Database `warehousePtpal` terdiri dari lima tabel utama:
 
 | Tabel | Isi |
 | --- | --- |
-| `user` | Data pengguna: username, email, password (hash), role (`admin`/`user`) |
+| `user` | Data pengguna: username, email, password (hash), role |
 | `lokasi` | Titik penyimpanan: nama lokasi, latitude, longitude |
 | `plat` | Data material plat: nama, Lot/Batch Number, kuantitas, stok, status, lokasi |
-| `distribusi` | Permintaan dan status distribusi beserta `qr_code` dan tanggal proses |
-| `transaksi_stok` | Riwayat stok masuk/keluar per plat |
+| `distribusi` | Transaksi distribusi masuk/keluar: plat, lokasi tujuan, user, jumlah, status, `qr_code`, tanggal permintaan/distribusi/validasi |
+| `transaksi_stok` | Riwayat pergerakan stok: jumlah masuk, jumlah keluar, sisa stok, status |
 
 ## API Endpoints
 
@@ -100,12 +134,19 @@ Base URL: `http://localhost:3000/api`
 | Distribusi | `GET /distribusi` | Semua distribusi |
 | Distribusi | `GET /distribusi/:id` | Detail distribusi |
 | Distribusi | `GET /distribusi/user/:userId` | Distribusi milik user tertentu |
-| Distribusi | `POST /distribusi` | Buat permintaan distribusi |
+| Distribusi | `POST /distribusi` | Buat distribusi (menghasilkan QR code) |
 | Distribusi | `PUT /distribusi/status/:id` | Update status distribusi |
 | Distribusi | `PUT /distribusi/validate/:id` | Validasi distribusi oleh admin |
-| Distribusi | `PUT /distribusi/scan-validation` | Validasi distribusi melalui QR code |
+| Distribusi | `PUT /distribusi/scan-validation` | Validasi/scan distribusi melalui QR code |
 
 > Modul stok (`/api/stok`) sudah tersedia di `backend/routes/stokRoutes.js`, tetapi pendaftarannya di `backend/index.js` masih dikomentari.
+
+## Pengujian
+
+Berdasarkan laporan tugas akhir, sistem diuji dengan dua metode:
+
+- **End-to-End Testing** — pengujian fungsional alur login, kelola data plat, kelola lokasi, manajemen distribusi (termasuk QR code dan validasi), halaman user, pencarian material berdasarkan Lot/Batch, serta cetak laporan.
+- **User Acceptance Testing (UAT)** — dilakukan pada 11 Juni 2025 di gudang pusat PT PAL Indonesia (Surabaya) bersama Kepala Biro Dukungan dan Pergudangan, mencakup skenario pengajuan distribusi material dan pelacakan lokasi material berdasarkan Lot/Batch Number. Kedua skenario dinyatakan berhasil.
 
 ## Menjalankan Aplikasi
 
@@ -148,7 +189,8 @@ Frontend berjalan di `http://localhost:3000` secara default. Karena backend juga
 - Contoh variabel: `REACT_APP_API_URL=http://localhost:3000/api`.
 - Saat ini sebagian besar URL API masih ditulis langsung di kode frontend (mayoritas mengarah ke `http://localhost:3000/api`). Jika port backend diubah, sesuaikan URL di file terkait (`src/api/authApi.js`, `src/config/api.js`, `src/services/*`, dan halaman terkait).
 
-## Catatan dan Rencana Pengembangan
+## Catatan Implementasi dan Pengembangan Selanjutnya
 
-- Laporan PKM menyebutkan rencana penggunaan Google Maps API dan optimasi rute dengan metode Saving Matrix. Implementasi saat ini menggunakan Leaflet + `leaflet-routing-machine` (layanan OSRM) untuk peta dan visualisasi rute; optimasi Saving Matrix dan notifikasi otomatis (stok menipis/distribusi belum selesai) belum diimplementasikan.
+- Rute pada implementasi ini dihitung dan ditampilkan menggunakan `leaflet-routing-machine` dengan layanan OSRM; perhitungan Saving Matrix belum tersedia sebagai modul terpisah di kode repo ini.
 - Kredensial database di `backend/config/db.js` masih hardcoded; disarankan dipindahkan ke environment variable sebelum dipakai di lingkungan produksi.
+- Saran pengembangan dari laporan tugas akhir: modul analitik dan pelaporan lanjutan, notifikasi otomatis saat ada distribusi yang perlu divalidasi, manajemen hak akses berbasis role yang lebih granular, dan integrasi dengan ERP PT PAL Indonesia.
